@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pico W Command Encryptor</title>
+    <!-- Load CryptoJS for safe, standard encryption -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js" integrity="sha512-a+SUDuwNzXDvz4XrIcXHuCf089/iJAoN4lmrXJg18XnduKK6YlDHNRalv4yd1N40OKI80tFidF+rqTFKGPoWFQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; line-height: 1.6; }
+        input, textarea, button { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .output { background: #f4f4f4; padding: 15px; border-left: 5px solid #007bff; word-break: break-all; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h2>🔒 Pico W Command Encryptor</h2>
+    
+    <label>Secret Key (Must match your Pico code):</label>
+    <input type="text" id="secretKey" value="MySuperSecretKey">
+
+    <label>Command Text (e.g., ON or OFF):</label>
+    <input type="text" id="commandText" value="ON">
+
+    <button onclick="encryptData()">Encrypt Command</button>
+
+    <h3>Hex Output to Send:</h3>
+    <div id="outputContainer" class="output">Click encrypt to generate payload...</div>
+
+    <script>
+        function encryptData() {
+            const keyStr = document.getElementById('secretKey').value;
+            const plainText = document.getElementById('commandText').value;
+
+            // Convert Key into standard WordArray formatting
+            const key = CryptoJS.enc.Utf8.parse(keyStr);
+
+            // Generate a random 16-byte Initialization Vector (IV)
+            const iv = CryptoJS.lib.WordArray.random(16);
+
+            // Encrypt using AES-CBC with PKCS7 Padding
+            const encrypted = CryptoJS.AES.encrypt(plainText, key, {
+                iv: iv,
+                mode: CryptoJS.mode.CBC,
+                padding: CryptoJS.pad.Pkcs7
+            });
+
+            // Extract the raw ciphertext data
+            const cipherTextHex = encrypted.ciphertext.toString(CryptoJS.enc.Hex);
+            const ivHex = iv.toString(CryptoJS.enc.Hex);
+
+            // Combine IV + Ciphertext. The receiver splits them back apart.
+            const finalPayloadHex = ivHex + cipherTextHex;
+
+            document.getElementById('outputContainer').innerText = finalPayloadHex;
+        }
+    </script>
+</body>
+</html>
